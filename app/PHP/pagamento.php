@@ -1,10 +1,15 @@
 <?php
+<<<<<<< HEAD
 require_once "./init.php";   // deve fornecer a conexão mysqli ($conn) e iniciar a sessão
+=======
+require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION['id_usuario'])) { header('Location: login.php'); exit; }
 $uid = (int)$_SESSION['id_usuario'];
 
+<<<<<<< HEAD
 /* ---------------- Helpers (Prepared Statements) ---------------- */
 if (!function_exists('h')) {
   function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
@@ -28,6 +33,12 @@ function lx_exec($conn, $sql, $types = '', $params = []) {   // INSERT/UPDATE: d
   mysqli_stmt_close($st);
   return $id;
 }
+=======
+/* ---------------- Helpers ---------------- */
+if (!function_exists('h')) {
+  function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+}
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 function brl($v) { return 'R$ ' . number_format((float)$v, 2, ',', '.'); }
 
 /* ---------------- Carrinho (sessão) ----------------
@@ -52,8 +63,15 @@ $subtotal = round($subtotal, 2);
 
 /* ---------------- Cupom (campo GET do resumo) ----------------
  * REGRA: cupom existente, ativo, dentro da validade e com valor mínimo atingido. */
+<<<<<<< HEAD
 function lx_cupom($conn, $codigo, $subtotal) {
   $cp = lx_um($conn, "SELECT * FROM cupom WHERE UPPER(codigo) = UPPER(?) LIMIT 1", 's', [$codigo]);
+=======
+function lx_cupom(PDO $pdo, $codigo, $subtotal) {
+  $st = $pdo->prepare("SELECT * FROM cupom WHERE UPPER(codigo) = UPPER(?) LIMIT 1");
+  $st->execute([$codigo]);
+  $cp = $st->fetch();
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
   if (!$cp) return [null, 'Cupom inexistente.'];
   if (!in_array(strtoupper((string)$cp['cupom_ativo']), ['SIM', '1', 'S', 'ATIVO'], true)) return [null, 'Cupom inativo.'];
   if (!empty($cp['data_validade']) && $cp['data_validade'] < date('Y-m-d')) return [null, 'Cupom vencido.'];
@@ -63,7 +81,11 @@ function lx_cupom($conn, $codigo, $subtotal) {
 
 $msg_cupom = ''; $ok_cupom = false;
 if (isset($_GET['cupom']) && trim($_GET['cupom']) !== '') {
+<<<<<<< HEAD
   list($cp, $erro_cp) = lx_cupom($conn, trim($_GET['cupom']), $subtotal);
+=======
+  list($cp, $erro_cp) = lx_cupom($pdo, trim($_GET['cupom']), $subtotal);
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
   if ($cp) { $_SESSION['carrinho']['cupom'] = $cp['codigo']; $msg_cupom = 'Cupom aplicado!'; $ok_cupom = true; }
   else     { $_SESSION['carrinho']['cupom'] = null;           $msg_cupom = $erro_cp; }
 }
@@ -72,11 +94,19 @@ if (isset($_GET['cupom']) && trim($_GET['cupom']) !== '') {
 $desconto = 0.0;
 $cupom_ativo = null;
 if (!empty($_SESSION['carrinho']['cupom'])) {
+<<<<<<< HEAD
   list($cp, $erro_cp) = lx_cupom($conn, $_SESSION['carrinho']['cupom'], $subtotal);
   if ($cp) {
     $cupom_ativo = $cp['codigo'];
     $tipo_cp = strtolower((string)$cp['tipo_desconto']);
     $desconto = (strpos($tipo_cp, 'perc') !== false || strpos($tipo_cp, '%') !== false)
+=======
+  list($cp, $erro_cp) = lx_cupom($pdo, $_SESSION['carrinho']['cupom'], $subtotal);
+  if ($cp) {
+    $cupom_ativo = $cp['codigo'];
+    $tipo_cp = strtolower((string)$cp['tipo_desconto']);
+    $desconto = (strpos($tipo_cp, 'porc') !== false || strpos($tipo_cp, 'perc') !== false || strpos($tipo_cp, '%') !== false)
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       ? $subtotal * ((float)$cp['valor_desconto'] / 100)
       : (float)$cp['valor_desconto'];
     $desconto = round(min($desconto, $subtotal), 2);
@@ -87,7 +117,13 @@ if (!empty($_SESSION['carrinho']['cupom'])) {
 $total = round($subtotal - $desconto, 2);
 
 /* ---------------- Dados do usuário (somente leitura) ---------------- */
+<<<<<<< HEAD
 $usuario = lx_um($conn, "SELECT nome, email, cpf FROM usuario WHERE id_usuario = ?", 'i', [$uid]);
+=======
+$st = $pdo->prepare("SELECT nome, email, cpf FROM usuario WHERE id_usuario = ?");
+$st->execute([$uid]);
+$usuario = $st->fetch() ?: [];
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 $cpf = preg_replace('/\D/', '', $usuario['cpf'] ?? '');
 $cpf_fmt = strlen($cpf) === 11 ? substr($cpf, 0, 3) . '.' . substr($cpf, 3, 3) . '.' . substr($cpf, 6, 3) . '-' . substr($cpf, 9) : $cpf;
 
@@ -118,18 +154,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      * dentro de uma transação (tudo ou nada).
      */
     try {
+<<<<<<< HEAD
       mysqli_begin_transaction($conn);
 
       // Reconfere os assentos dentro da transação (evita venda duplicada do mesmo lugar)
       foreach ($ingressos as $i) {
         $ja = lx_um($conn, "SELECT id_ingresso FROM ingressos WHERE id_sessao = ? AND assento = ? FOR UPDATE", 'is', [$i['id_sessao'], $i['assento']]);
         if ($ja) throw new RuntimeException('O assento ' . $i['assento'] . ' acabou de ser ocupado. Remova-o do carrinho.');
+=======
+      $pdo->beginTransaction();
+
+      // Reconfere os assentos dentro da transação (evita venda duplicada do mesmo lugar)
+      $stAssento = $pdo->prepare("SELECT id_ingresso FROM ingressos WHERE id_sessao = ? AND assento = ? FOR UPDATE");
+      foreach ($ingressos as $i) {
+        $stAssento->execute([$i['id_sessao'], $i['assento']]);
+        if ($stAssento->fetch()) throw new RuntimeException('O assento ' . $i['assento'] . ' acabou de ser ocupado. Remova-o do carrinho.');
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       }
 
       $id_endereco = $produtos ? (int)$_SESSION['carrinho']['id_endereco'] : null;
       $id_produto  = $produtos ? (int)array_key_first($produtos) : null;
 
       // 2. venda
+<<<<<<< HEAD
       $id_venda = lx_exec($conn,
         "INSERT INTO venda (id_usuario, data_pedido, valor_pedido, id_endereco, id_produto) VALUES (?, NOW(), ?, ?, ?)",
         'idii', [$uid, $total, $id_endereco, $id_produto]);
@@ -138,10 +185,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       foreach ($produtos as $idp => $p) {
         lx_exec($conn, "INSERT INTO item_venda (id_venda, id_produto, quantidade, valor_unitario) VALUES (?, ?, ?, ?)",
           'iiid', [$id_venda, (int)$idp, (int)$p['qtd'], $p['valor']]);
+=======
+      $stVenda = $pdo->prepare("INSERT INTO venda (id_usuario, data_pedido, valor_pedido, id_endereco_entrega, id_produto) VALUES (?, NOW(), ?, ?, ?)");
+      $stVenda->execute([$uid, $total, $id_endereco, $id_produto]);
+      $id_venda = (int)$pdo->lastInsertId();
+
+      // 3. item_venda
+      foreach ($produtos as $idp => $p) {
+        create($pdo, 'item_venda', [
+          'id_venda'       => $id_venda,
+          'id_produto'     => (int)$idp,
+          'quantidade'     => (int)$p['qtd'],
+          'valor_unitario' => $p['valor'],
+        ]);
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       }
 
       // 4. ingressos
       foreach ($ingressos as $i) {
+<<<<<<< HEAD
         lx_exec($conn, "INSERT INTO ingressos (assento, valor_ingresso, id_venda, id_sessao) VALUES (?, ?, ?, ?)",
           'sdii', [$i['assento'], $i['valor'], $id_venda, $i['id_sessao']]);
       }
@@ -149,10 +211,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       // 5. pagamento
       lx_exec($conn, "INSERT INTO pagamento (forma_pagamento, status_pagamento, data_pagamento, id_venda) VALUES (?, 'Concluído', NOW(), ?)",
         'si', [$forma, $id_venda]);
+=======
+        create($pdo, 'ingressos', [
+          'assento'        => $i['assento'],
+          'valor_ingresso' => $i['valor'],
+          'id_venda'       => $id_venda,
+          'id_sessao'      => $i['id_sessao'],
+        ]);
+      }
+
+      // 5. pagamento
+      $stPag = $pdo->prepare("INSERT INTO pagamento (forma_pagamento, status_pagamento, data_pagamento, id_venda) VALUES (?, 'Concluído', NOW(), ?)");
+      $stPag->execute([$forma, $id_venda]);
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
       // Fidelidade: 1 ponto por R$ 1 pago (usado em beneficios.php)
       $pts = (int)floor($total);
       if ($pts > 0) {
+<<<<<<< HEAD
         if (lx_um($conn, "SELECT qntd_pontos FROM pontos_usuario WHERE id_usuario = ? FOR UPDATE", 'i', [$uid]))
           lx_exec($conn, "UPDATE pontos_usuario SET qntd_pontos = qntd_pontos + ? WHERE id_usuario = ?", 'ii', [$pts, $uid]);
         else
@@ -166,6 +242,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       exit;
     } catch (Throwable $e) {
       mysqli_rollback($conn);
+=======
+        $stPts = $pdo->prepare("SELECT qntd_pontos FROM pontos_usuario WHERE id_usuario = ? FOR UPDATE");
+        $stPts->execute([$uid]);
+        if ($stPts->fetch()) {
+          $stUpdPts = $pdo->prepare("UPDATE pontos_usuario SET qntd_pontos = qntd_pontos + ? WHERE id_usuario = ?");
+          $stUpdPts->execute([$pts, $uid]);
+        } else {
+          create($pdo, 'pontos_usuario', ['qntd_pontos' => $pts, 'id_usuario' => $uid]);
+        }
+      }
+
+      // 6. commit, limpa o carrinho e segue para a confirmação
+      $pdo->commit();
+      unset($_SESSION['carrinho']);
+      header('Location: perfil.php');
+      exit;
+    } catch (Throwable $e) {
+      if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+      }
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       $erro = ($e instanceof RuntimeException) ? $e->getMessage() : 'Não foi possível concluir o pagamento. Tente novamente.';
     }
   }
@@ -175,7 +272,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pix_codigo = '00020126580014br.gov.bcb.pix0136lux-cinelux-' . strtoupper(substr(md5(session_id() . $total), 0, 12));
 
 // Iniciais para a miniatura de cada item
+<<<<<<< HEAD
 function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8'), 'UTF-8'); }
+=======
+function lx_upper($t) { $s = (string)$t; return function_exists('mb_strtoupper') ? mb_strtoupper($s, 'UTF-8') : strtoupper($s); }
+function lx_iniciais($t) {
+  $s = trim((string)$t);
+  $p = function_exists('mb_substr') ? mb_substr($s, 0, 3, 'UTF-8') : (preg_match('/^.{0,3}/u', $s, $m) ? $m[0] : substr($s, 0, 3));
+  return lx_upper($p);
+}
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 ?>
 
 <!DOCTYPE html>
@@ -193,7 +299,7 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
 <body>
 
   <header class="cabecalho">
-    <a href="./inicio.html" class="logo">
+    <a href="./inicio.php" class="logo">
       <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
     </a>
 
@@ -205,9 +311,9 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
     </nav>
 
     <div class="acoes-do-usuario">
-      <a href="carrinho.html" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
-      <a href="./minha_lista.html" class="link"><i class="fa-solid fa-bookmark"></i></a>
-      <a href="./perfil.html" class="link"><i class="fa-solid fa-user"></i></a>
+      <a href="carrinho.php" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
+      <a href="./minha_lista.php" class="link"><i class="fa-solid fa-bookmark"></i></a>
+      <a href="./perfil.php" class="link"><i class="fa-solid fa-user"></i></a>
     </div>
   </header>
 
@@ -217,7 +323,7 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
 
       <!-- COLUNA ESQUERDA: DADOS E PAGAMENTO -->
       <section class="card checkout-main">
-        <form id="checkout-form" action="confirmacao.html" method="get">
+        <form id="checkout-form" action="pagamento.php" method="post">
           <span class="card-badge"><i class="fa-solid fa-shield-halved"></i> PAGAMENTO SEGURO</span>
           <h1 class="card-title">Finalize seu pedido</h1>
           <p class="card-subtitle">Garanta seus combos e ingressos antes de entrar na sala.</p>
@@ -230,6 +336,7 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
           <div class="form-grid">
             <div class="form-group full">
               <label for="nome">Nome completo</label>
+<<<<<<< HEAD
               <input type="text" id="nome" name="nome" placeholder="Seu nome completo" value="<?= h($usuario['nome'] ?? '') ?>" autocomplete="name" required>
             </div>
             <div class="form-group half">
@@ -239,6 +346,17 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
             <div class="form-group half">
               <label for="cpf">CPF</label>
               <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" value="<?= h($cpf_fmt) ?>" inputmode="numeric" maxlength="14" pattern="\d{3}\.?\d{3}\.?\d{3}-?\d{2}" required>
+=======
+              <input type="text" id="nome" value="<?= h($usuario['nome'] ?? '') ?>" autocomplete="name" readonly>
+            </div>
+            <div class="form-group half">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" value="<?= h($usuario['email'] ?? '') ?>" autocomplete="email" readonly>
+            </div>
+            <div class="form-group half">
+              <label for="cpf">CPF</label>
+              <input type="text" id="cpf" value="<?= h($cpf_fmt) ?>" inputmode="numeric" readonly>
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             </div>
           </div>
 
@@ -289,7 +407,8 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
               </div>
             </div>
 
-            <!-- ABA: CARTÃO -->
+
+            <!-- ABA: CARTÃO (dados usados só para validar; nada é armazenado) -->
             <div id="tab-cartao" class="tab-pane" role="tabpanel">
               <div class="form-grid">
                 <div class="form-group full">
@@ -325,7 +444,11 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
                 </div>
               </div>
             </div>
+<<<<<<< HEAD
           </div>
+=======
+          </div><!-- /.payment-selector -->
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
           <button type="submit" class="btn-primary" id="btn-pay">Pagar <?= brl($total) ?></button>
 
@@ -336,21 +459,25 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
         </form>
       </section>
 
+
       <!-- COLUNA DIREITA: RESUMO DO PEDIDO -->
       <aside class="card summary-card" aria-label="Resumo do pedido">
         <h2 class="section-label">Resumo do pedido</h2>
 
         <ul class="order-items">
-          <li class="order-item">
-            <div class="item-thumb thumb-ghost">PÂNICO</div>
-            <div class="item-details">
-              <span class="combo-tag">EDIÇÃO LIMITADA</span>
-              <p class="item-title">COMBO GHOSTFACE PÂNICO</p>
-              <p class="item-desc">2 bebidas grandes, 1 balde refil e copo colecionável · 1x</p>
-            </div>
-            <span class="item-price">R$ 190,00</span>
-          </li>
+          <?php foreach ($ingressos as $i): ?>
+            <li class="order-item">
+              <div class="item-thumb"><?= h(lx_iniciais($i['filme'])) ?></div>
+              <div class="item-details">
+                <span class="combo-tag">INGRESSO <?= h(strtoupper($i['tipo'])) ?></span>
+                <p class="item-title"><?= h(lx_upper($i['filme'])) ?></p>
+                <p class="item-desc"><?= h(date('d/m/Y', strtotime($i['dia']))) ?> às <?= h(substr($i['hora'], 0, 5)) ?> · Sala <?= h($i['sala']) ?> · Assento <?= h($i['assento']) ?></p>
+              </div>
+              <span class="item-price"><?= brl($i['valor']) ?></span>
+            </li>
+          <?php endforeach; ?>
 
+<<<<<<< HEAD
           <li class="order-item">
             <?php foreach ($ingressos as $i): ?>
             <li class="order-item">
@@ -364,12 +491,18 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
             </li>
           <?php endforeach; ?>
 
+=======
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
           <?php foreach ($produtos as $p): ?>
             <li class="order-item">
               <div class="item-thumb"><?= h(lx_iniciais($p['nome'])) ?></div>
               <div class="item-details">
                 <span class="combo-tag">BOMBONIERE</span>
+<<<<<<< HEAD
                 <p class="item-title"><?= h(mb_strtoupper($p['nome'], 'UTF-8')) ?></p>
+=======
+                <p class="item-title"><?= h(lx_upper($p['nome'])) ?></p>
+>>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                 <p class="item-desc"><?= (int)$p['qtd'] ?>x <?= brl($p['valor']) ?></p>
               </div>
               <span class="item-price"><?= brl($p['valor'] * $p['qtd']) ?></span>
@@ -404,6 +537,7 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
 
     </div>
 
+
   <section class="faixa-de-informacoes">
       <div class="informacoes">
         <span class="faixa-titulo">CINELUX EXPERIENCE</span>
@@ -427,7 +561,7 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
       <div class="rodape-informacoes">
         <a href="#">Filmes em Cartaz</a>
         <a href="#">Próximas Estreias</a>
-        <a href="./combos.html">Bomboniere & Combos</a>
+        <a href="./bomboniere.php">Bomboniere & Combos</a>
       </div>
       <div class="rodape-informacoes">
         <a href="#">Cinemas Parceiros</a>
@@ -443,9 +577,9 @@ function lx_iniciais($t) { return mb_strtoupper(mb_substr(trim($t), 0, 3, 'UTF-8
         <p>Atendimento ao Cliente</p>
         <a href="mailto:contato@lux.com.br" class="email-contato">contato@lux.com.br</a>
         <div class="redes-informacoes">
-          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-          <a href="#"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a href="tiktok.php"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="instagram.php"><i class="fa-brands fa-instagram"></i></a>
+          <a href="facebook.php"><i class="fa-brands fa-facebook"></i></a>
         </div>
       </div>
     </div>

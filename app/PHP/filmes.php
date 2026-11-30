@@ -1,24 +1,20 @@
 <?php
 
-require_once "/banco/crud.php";
+require_once "../init.php";
 
-$id_filme = isset($_GET['id_filme']) ? (int)$_GET['id_filme'] : 0;
+$id_filme = isset($_GET['id']) ? (int)$_GET['id'] : (isset($_GET['id_filme']) ? (int)$_GET['id_filme'] : 0);
 
-if (isset($filme[$id_filme])) {
-    $tituloPagina = $filme[$id_filme] . " - Meu Site de Filmes";
-} else {
-    $tituloPagina = "Catálogo - CINE de Filmes";
-}
-
-if ($id_filme <= 0) {
+if ($id_filme >= 0) {
     die("Filme não especificado.");
 }
 
-$filme = read($pdo, 'filme', $id_filme);
+$filme = read($pdo, 'filme', 'id_filme = ?', [$id_filme]);
 
 if (!$filme) {
     die("Filme não encontrado no catálogo.");
 }
+
+$tituloPagina = $filme['nome_filme'] . " - Meu Site de Filmes";
 
 $generos = !empty($filme['gen_filme']) ? array_map('trim', explode(',', $filme['gen_filme'])) : [];
 
@@ -44,15 +40,15 @@ if (strtotime($filme['data_filme'])) {
 <body>
 
     <header class="cabecalho">
-        <a href="./inicio.html" class="logo">
+        <a href="./inicio.php" class="logo">
             <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
         </a>
 
         <nav class="navegacao-menu">
-            <a href="./inicio.html" class="navegacao-ativa">Lançamentos</a>
-            <a href="./recomendados.html" class="navegacao-opcoes">Recomendados</a>
-            <a href="./combos.html" class="navegacao-opcoes">Combos</a>
-            <a href="./infantil.html" class="navegacao-opcoes">Infantil</a>
+            <a href="./inicio.php" class="navegacao-ativa">Lançamentos</a>
+            <a href="./recomendados.php" class="navegacao-opcoes">Recomendados</a>
+            <a href="./bomboniere.php" class="navegacao-opcoes">Combos</a>
+            <a href="./infantil.php" class="navegacao-opcoes">Infantil</a>
         </nav>
 
         <div class="busca">
@@ -61,17 +57,17 @@ if (strtotime($filme['data_filme'])) {
         </div>
 
         <div class="acoes-do-usuario">
-            <a href="carrinho.html" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
-            <a href="./minha_lista.html" class="link"><i class="fa-solid fa-bookmark"></i></a>
-            <a href="./perfil.html" class="link"><i class="fa-solid fa-user"></i></a>
+            <a href="carrinho.php" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
+            <a href="./minha_lista.php" class="link"><i class="fa-solid fa-bookmark"></i></a>
+            <a href="./perfil.php" class="link"><i class="fa-solid fa-user"></i></a>
         </div>
     </header>
 
     <main class="filme">
         <div class="detalhes-do-filme">
             <div class="poster-do-filme">
-                <img src="<?= htmlspecialchars($filme['img_filme'] ?? './img/poster.png') ?>"
-                    alt="Pôster do filme <?= htmlspecialchars($filme['nome_filme']) ?>" alt="" class="poster-do-filme-img">
+                <img src="<?= htmlspecialchars(!empty($filme['imagem_capa']) ? $filme['imagem_capa'] : './img/Logo - LUX.png') ?>"
+                    alt="Pôster do filme <?= htmlspecialchars($filme['nome_filme']) ?>" class="poster-do-filme-img">
             </div>
 
             <div class="informacaoes">
@@ -93,7 +89,7 @@ if (strtotime($filme['data_filme'])) {
                 </div>
 
                 <div class="sobre-o-filme">
-                    <p><strong>Código do Filme:</strong> #<?= htmlspecialchars($filme['id_filme']) ?></p>
+                    <p><strong>Código do Filme:</strong> #<?= htmlspecialchars((string)$filme['id_filme']) ?></p>
                     <p><strong>Data de Estreia:</strong> <?= htmlspecialchars($data_formatada) ?></p>
                     <p><strong>Duração:</strong> <?= htmlspecialchars($filme['duracao_filme']) ?></p>
                     <p><strong>Classificação Indicativa:</strong> <?= htmlspecialchars($filme['class_filme']) ?></p>
@@ -106,7 +102,7 @@ if (strtotime($filme['data_filme'])) {
                     <?php else: ?>
                         <a href="#assistir" class="botao">Assistir Agora</a>
                     <?php endif; ?>
-                    <a href="index.php" class="botao-foco">Explorar Mais Títulos</a>
+                    <a href="inicio.php" class="botao-foco">Explorar Mais Títulos</a>
                 </div>
             </div>
 
@@ -144,7 +140,6 @@ if (strtotime($filme['data_filme'])) {
             <button class="botao-app"><i class="fa-brands fa-google-play"></i> Google Play</button>
         </div>
     </section>
-    </main>
 
     <footer class="rodape">
         <div class="rodape-logo">
@@ -155,7 +150,7 @@ if (strtotime($filme['data_filme'])) {
             <div class="rodape-informacoes">
                 <a href="#">Filmes em Cartaz</a>
                 <a href="#">Próximas Estreias</a>
-                <a href="./combos.html">Bomboniere & Combos</a>
+                <a href="./bomboniere.php">Bomboniere & Combos</a>
             </div>
             <div class="rodape-informacoes">
                 <a href="#">Cinemas Parceiros</a>
@@ -171,9 +166,9 @@ if (strtotime($filme['data_filme'])) {
                 <p>Atendimento ao Cliente</p>
                 <a href="mailto:contato@lux.com.br" class="email-contato">contato@lux.com.br</a>
                 <div class="redes-informacoes">
-                    <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="tiktok.php"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="instagram.php"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="facebook.php"><i class="fa-brands fa-facebook"></i></a>
                 </div>
             </div>
         </div>

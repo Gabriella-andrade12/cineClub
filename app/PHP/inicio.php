@@ -1,5 +1,5 @@
 <?php
-require_once "./init.php";   // deve fornecer a conexão mysqli ($conn) e iniciar a sessão
+require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION['id_usuario'])) { header('Location: login.php'); exit; }
@@ -7,17 +7,6 @@ if (empty($_SESSION['id_usuario'])) { header('Location: login.php'); exit; }
 // Helper de escape (caso o init.php ainda não tenha um)
 if (!function_exists('h')) {
   function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-}
-
-/* Executa SELECT com Prepared Statement e devolve todas as linhas */
-function consulta($conn, $sql, $types = '', $params = []) {
-  $st = mysqli_prepare($conn, $sql);
-  if ($types !== '') { mysqli_stmt_bind_param($st, $types, ...$params); }
-  mysqli_stmt_execute($st);
-  $res = mysqli_stmt_get_result($st);
-  $rows = $res ? mysqli_fetch_all($res, MYSQLI_ASSOC) : [];
-  mysqli_stmt_close($st);
-  return $rows;
 }
 
 /* ---------- Filtros cumulativos: ?tipo=...&genero=... ---------- */
@@ -31,7 +20,7 @@ if (!isset($abas[$tipo])) { $tipo = 'cartaz'; }
 
 // Gêneros dinâmicos (SELECT DISTINCT), na ordem preferida da interface
 $ordem = ['Suspense','Aventura','Romance','Terror','Drama','Ação','Comédia','Ficção','Animação','Fantasia','Crime','Musical','Documentário'];
-$no_banco = array_column(consulta($conn, "SELECT DISTINCT gen_filme FROM filme WHERE gen_filme IS NOT NULL AND gen_filme <> ''"), 'gen_filme');
+$no_banco = $pdo->query("SELECT DISTINCT gen_filme FROM filme WHERE gen_filme IS NOT NULL AND gen_filme <> ''")->fetchAll(PDO::FETCH_COLUMN);
 $lista_generos = array_merge(
   array_values(array_intersect($ordem, $no_banco)),
   array_values(array_diff($no_banco, $ordem))
@@ -39,24 +28,28 @@ $lista_generos = array_merge(
 
 $genero = trim($_GET['genero'] ?? '');
 if (!in_array($genero, $lista_generos, true)) { $genero = ''; }
+$busca = trim($_GET['busca'] ?? '');
 
 /* Monta URL preservando o outro filtro (valores nulos/vazios saem da URL) */
-function link_filtro($tipo, $genero) {
-  $p = array_filter(['tipo' => $tipo, 'genero' => $genero], function ($v) { return $v !== null && $v !== ''; });
+function link_filtro($tipo, $genero, $busca = '') {
+  $p = array_filter(['tipo' => $tipo, 'genero' => $genero, 'busca' => $busca], function ($v) { return $v !== null && $v !== ''; });
   return 'inicio.php' . ($p ? '?' . http_build_query($p) : '');
 }
 
-/* Consulta dos títulos conforme a aba + gênero */
+/* Consulta dos títulos conforme a aba + gênero + busca */
 $sql = "SELECT id_filme, nome_filme, imagem_capa FROM filme WHERE ";
 if ($tipo === 'cartaz')         { $sql .= "exibicao_filme = 'Cinema' AND tipo_conteudo = 'Filme'"; }
 elseif ($tipo === 'streaming')  { $sql .= "exibicao_filme = 'Streaming' AND tipo_conteudo = 'Filme'"; }
 else                            { $sql .= "tipo_conteudo = 'Serie'"; }
 
-$types = ''; $params = [];
-if ($genero !== '') { $sql .= " AND gen_filme = ?"; $types = 's'; $params[] = $genero; }
+$params = [];
+if ($genero !== '') { $sql .= " AND gen_filme = ?"; $params[] = $genero; }
+if ($busca !== '')  { $sql .= " AND (nome_filme LIKE ? OR gen_filme LIKE ?)"; $params[] = "%$busca%"; $params[] = "%$busca%"; }
 $sql .= " ORDER BY nome_filme";
 
-$filmes  = consulta($conn, $sql, $types, $params);
+$st = $pdo->prepare($sql);
+$st->execute($params);
+$filmes  = $st->fetchAll();
 $linhas  = array_chunk($filmes, 4);               // 4 cartões por linha (.grade-de-filmes)
 $grupo1  = array_slice($lista_generos, 0, 6);     // "Todos" + 6 = 7 pílulas visíveis
 $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta alterna)
@@ -77,26 +70,28 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
 <body>
 
   <header class="cabecalho">
-    <a href="./inicio.html" class="logo">
+    <a href="./inicio.php" class="logo">
       <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
     </a>
 
     <nav class="navegacao-menu">
-      <a href="./inicio.html" class="navegacao-ativa">Lançamentos</a>
-      <a href="./recomendados.html" class="navegacao-opcoes">Recomendados</a>
-      <a href="./combos.html" class="navegacao-opcoes">Combos</a>
-      <a href="./infantil.html" class="navegacao-opcoes">Infantil</a>
+      <a href="./inicio.php" class="navegacao-ativa">Lançamentos</a>
+      <a href="./recomendados.php" class="navegacao-opcoes">Recomendados</a>
+      <a href="./bomboniere.php" class="navegacao-opcoes">Combos</a>
+      <a href="./infantil.php" class="navegacao-opcoes">Infantil</a>
     </nav>
 
-    <div class="busca">
-      <input type="text" placeholder="Buscar filmes, gêneros, cinemas...">
+    <form class="busca" method="get" action="inicio.php">
+      <input type="hidden" name="tipo" value="<?= h($tipo) ?>">
+      <?php if ($genero !== ''): ?><input type="hidden" name="genero" value="<?= h($genero) ?>"><?php endif; ?>
+      <input type="text" name="busca" value="<?= h($busca) ?>" placeholder="Buscar filmes, gêneros, cinemas...">
       <i class="fa-solid fa-magnifying-glass busca-icon"></i>
-    </div>
+    </form>
 
     <div class="acoes-do-usuario">
-      <a href="carrinho.html" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
-      <a href="./minha_lista.html" class="link"><i class="fa-solid fa-bookmark"></i></a>
-      <a href="./perfil.html" class="link"><i class="fa-solid fa-user"></i></a>
+      <a href="carrinho.php" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
+      <a href="./minha_lista.php" class="link"><i class="fa-solid fa-bookmark"></i></a>
+      <a href="./perfil.php" class="link"><i class="fa-solid fa-user"></i></a>
     </div>
   </header>
 
@@ -106,12 +101,27 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
       <select>
         <option>São Paulo, SP</option>
         <option>Rio de Janeiro, RJ</option>
+        <option>Curitiba, PR</option>
+        <option>Belo Horizonte, PR</option>
+        <option>Porto Alegre, RS</option>
+        <option>Recife, PE</option>
+        <option>Salvador, BA</option>
       </select>
     </div>
     <div class="selecao">
       <span>Cinema Preferencial:</span>
       <select>
         <option>Selecione o cinema preferencial...</option>
+        <option>São Caetano do Sul - SP</option>
+        <option>Barra da Tijuca - RJ</option>
+        <option>São Bernardo do Campo - SP</option>
+        <option>Bela Vista - SP</option>
+        <option>Curitiba - PR</option>
+        <option>Belo Horizonte - MG</option>
+        <option>Santos - SP</option>
+        <option>Porto Alegre - RS</option>
+        <option>Recife - PE</option>
+        <option>Salvador - BA</option>
       </select>
     </div>
   </section>
@@ -271,14 +281,43 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
         <i class="fa-solid fa-list-ul"></i>
       </div>
 
-      <input type="checkbox" id="troca-de-generos" hidden />
+      <input type="checkbox" id="troca-de-generos" hidden<?= in_array($genero, $grupo2, true) ? ' checked' : '' ?> />
+
+      <div class="lista-generos grupo-1">
+        <a href="<?= h(link_filtro($tipo, '', $busca)) ?>">
+          <button type="button" class="<?= $genero === '' ? 'genero-ativo' : 'genero-opcoes' ?>">Todos</button>
+        </a>
+        <?php foreach ($grupo1 as $g): ?>
+          <a href="<?= h(link_filtro($tipo, $g === $genero ? '' : $g, $busca)) ?>">
+            <button type="button" class="<?= $g === $genero ? 'genero-ativo' : 'genero-opcoes' ?>"><?= h(ucfirst($g)) ?></button>
+          </a>
+        <?php endforeach; ?>
+      </div>
+
+      <?php if ($grupo2): ?>
+      <div class="lista-generos grupo-2">
+        <a href="<?= h(link_filtro($tipo, '', $busca)) ?>">
+          <button type="button" class="<?= $genero === '' ? 'genero-ativo' : 'genero-opcoes' ?>">Todos</button>
+        </a>
+        <?php foreach ($grupo2 as $g): ?>
+          <a href="<?= h(link_filtro($tipo, $g === $genero ? '' : $g, $busca)) ?>">
+            <button type="button" class="<?= $g === $genero ? 'genero-ativo' : 'genero-opcoes' ?>"><?= h(ucfirst($g)) ?></button>
+          </a>
+        <?php endforeach; ?>
+      </div>
+
+      <label for="troca-de-generos" class="navegacao-generos">
+        <i class="fa-solid fa-chevron-right"></i>
+      </label>
+      <?php endif; ?>
+    </section>
 
       <section class="movies-container">
       <div class="selecione-filmes">
         <?php foreach ($abas as $chave => $rotulo): ?>
           <!-- Trocar de aba preserva o gênero ativo na URL -->
-          <a href="<?= h(link_filtro($chave, $genero)) ?>">
-            <button class="<?= $chave === $tipo ? 'filmes-ativo' : 'filmes-opcoes' ?>"><?= h($rotulo) ?></button>
+          <a href="<?= h(link_filtro($chave, $genero, $busca)) ?>">
+            <button type="button" class="<?= $chave === $tipo ? 'filmes-ativo' : 'filmes-opcoes' ?>"><?= h($rotulo) ?></button>
           </a>
         <?php endforeach; ?>
       </div>
@@ -296,7 +335,7 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
                 <img src="<?= h($capa) ?>" alt="<?= h($f['nome_filme']) ?>">
                 <div class="filme-titulo"><?= h($f['nome_filme']) ?></div>
               </div>
-              <a href="detalhes_filme.php?id=<?= (int)$f['id_filme'] ?>">
+              <a href="filmes.php?id=<?= (int)$f['id_filme'] ?>">
                 <button class="botao-de-detalhes">Ver Detalhes</button>
               </a>
             </div>
@@ -364,7 +403,7 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
           <h3>Combos Especiais & Exclusivos</h3>
           <p>Garanta seus petiscos e itens exclusivos antes de entrar na sala</p>
         </div>
-        <a href="./combos.html">
+        <a href="./bomboniere.php">
           <button class="botao botao-mustard"><i class="fa-solid fa-utensils"></i> Ver Cardápio Completo</button>
         </a>
       </div>
@@ -423,7 +462,7 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
       <div class="rodape-informacoes">
         <a href="#">Filmes em Cartaz</a>
         <a href="#">Próximas Estreias</a>
-        <a href="./combos.html">Bomboniere & Combos</a>
+        <a href="./bomboniere.php">Bomboniere & Combos</a>
       </div>
       <div class="rodape-informacoes">
         <a href="#">Cinemas Parceiros</a>
@@ -439,9 +478,9 @@ $grupo2  = array_slice($lista_generos, 6);        // restante (botão de seta al
         <p>Atendimento ao Cliente</p>
         <a href="mailto:contato@lux.com.br" class="email-contato">contato@lux.com.br</a>
         <div class="redes-informacoes">
-          <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-          <a href="#"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a href="tiktok.php"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="instagram.php"><i class="fa-brands fa-instagram"></i></a>
+          <a href="facebook.php"><i class="fa-brands fa-facebook"></i></a>
         </div>
       </div>
     </div>

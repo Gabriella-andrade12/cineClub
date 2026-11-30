@@ -17,9 +17,9 @@ $utilizador = [
 ];
 
 $postagens = [
-    '',
-    '',
-    '',
+    'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=300&q=80',
+    'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=300&q=80',
+    'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=300&q=80',
     '',
     ''
 ];
@@ -42,7 +42,7 @@ $destaques = [
     <title><?php echo $utilizador['nome']; ?> (@<?php echo $utilizador['username']; ?>)</title>
     <link rel="stylesheet" href="./CSS/instagram.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="shortcut icon" href="./img/Instagram - Logo" type="image/x-icon">
+    <link rel="shortcut icon" href="./Imagens/Instagram.jpg" type="image/x-icon">
 </head>
 
 <body>

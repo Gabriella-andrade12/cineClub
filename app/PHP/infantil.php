@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-
-=======
 <?php
 require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
 
@@ -138,7 +134,6 @@ function lx_imagem($nome) {
     return './img/Logo - LUX.png';
 }
 ?>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 <!DOCTYPE html>
 <html lang="pt-BR">
 

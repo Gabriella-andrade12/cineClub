@@ -1,9 +1,5 @@
 <?php
-<<<<<<< HEAD
-require_once "./init.php";   // deve fornecer a conexão mysqli ($conn) e iniciar a sessão
-=======
 require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION['id_usuario'])) { header('Location: login.php'); exit; }
@@ -12,30 +8,11 @@ $uid = (int)$_SESSION['id_usuario'];
 if (!function_exists('h')) {
     function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 }
-<<<<<<< HEAD
-/* SELECT com Prepared Statement: devolve todas as linhas */
-function lx_todos($conn, $sql, $types = '', $params = []) {
-    $st = mysqli_prepare($conn, $sql);
-    if ($types !== '') { mysqli_stmt_bind_param($st, $types, ...$params); }
-    mysqli_stmt_execute($st);
-    $res = mysqli_stmt_get_result($st);
-    $rows = $res ? mysqli_fetch_all($res, MYSQLI_ASSOC) : [];
-    mysqli_stmt_close($st);
-    return $rows;
-}
-function lx_brl($v) { return 'R$ ' . number_format((float)$v, 2, ',', '.'); }
-
-/* ---------- Dados cadastrais ---------- */
-$u = lx_todos($conn, "SELECT nome, nascimento, cpf, email, telefone FROM usuario WHERE id_usuario = ?", 'i', [$uid]);
-if (!$u) { header('Location: logout.php'); exit; }
-$u = $u[0];
-=======
 function lx_brl($v) { return 'R$ ' . number_format((float)$v, 2, ',', '.'); }
 
 /* ---------- Dados cadastrais ---------- */
 $u = read($pdo, 'usuario', 'id_usuario = ?', [$uid]);
 if (!$u) { header('Location: logout.php'); exit; }
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 // CPF mascarado: ***.***.789-**
 $cpf = preg_replace('/\D/', '', $u['cpf']);
@@ -50,18 +27,6 @@ else                          { $tel_fmt = $tel !== '' ? $tel : 'Não informado'
 $nascimento = $u['nascimento'] ? date('d/m/Y', strtotime($u['nascimento'])) : '-';
 
 /* ---------- Plano de streaming ativo ---------- */
-<<<<<<< HEAD
-$plano = lx_todos(
-    $conn,
-    "SELECT a.periodo, a.data_inicio, a.data_fim, p.nome_plano, p.descricao_plano
-       FROM assinatura a JOIN plano p ON p.id_plano = a.id_plano
-      WHERE a.id_usuario = ? AND a.status_assinatura = 'Ativo' AND a.data_fim >= CURDATE()
-      ORDER BY a.data_fim DESC LIMIT 1",
-    'i',
-    [$uid]
-);
-$plano = $plano ? $plano[0] : null;
-=======
 $st = $pdo->prepare(
     "SELECT a.periodo, a.data_inicio, a.data_fim, p.nome_plano, p.descricao_plano
        FROM assinatura a JOIN plano p ON p.id_plano = a.id_plano
@@ -70,7 +35,6 @@ $st = $pdo->prepare(
 );
 $st->execute([$uid]);
 $plano = $st->fetch() ?: null;
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 // Benefícios: a descrição do plano pode listar itens separados por quebra de linha, ';' ou '|'
 $beneficios = [];
@@ -79,18 +43,6 @@ if ($plano && trim((string)$plano['descricao_plano']) !== '') {
 }
 
 /* ---------- Compras recentes (venda + pagamento) ---------- */
-<<<<<<< HEAD
-$compras = lx_todos(
-    $conn,
-    "SELECT v.id_venda, v.data_pedido, v.valor_pedido, p.forma_pagamento, p.status_pagamento
-       FROM venda v LEFT JOIN pagamento p ON p.id_venda = v.id_venda
-      WHERE v.id_usuario = ? ORDER BY v.data_pedido DESC LIMIT 5",
-    'i',
-    [$uid]
-);
-?>
-
-=======
 $st = $pdo->prepare(
     "SELECT v.id_venda, v.data_pedido, v.valor_pedido, p.forma_pagamento, p.status_pagamento
        FROM venda v LEFT JOIN pagamento p ON p.id_venda = v.id_venda
@@ -99,7 +51,6 @@ $st = $pdo->prepare(
 $st->execute([$uid]);
 $compras = $st->fetchAll();
 ?>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -115,26 +66,15 @@ $compras = $st->fetchAll();
 <body>
 
     <header class="cabecalho">
-<<<<<<< HEAD
-        <a href="./inicio.html" class="logo">
-=======
         <a href="./inicio.php" class="logo">
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
         </a>
 
         <nav class="navegacao-menu">
-<<<<<<< HEAD
-            <a href="./inicio.html" class="navegacao-opcoes">Lançamentos</a>
-            <a href="./recomendados.html" class="navegacao-opcoes">Recomendados</a>
-            <a href="./combos.html" class="navegacao-opcoes">Combos</a>
-            <a href="./infantil.html" class="navegacao-opcoes">Infantil</a>
-=======
             <a href="./inicio.php" class="navegacao-opcoes">Lançamentos</a>
             <a href="./recomendados.php" class="navegacao-opcoes">Recomendados</a>
             <a href="./bomboniere.php" class="navegacao-opcoes">Combos</a>
             <a href="./infantil.php" class="navegacao-opcoes">Infantil</a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
         </nav>
 
         <div class="busca">
@@ -143,13 +83,8 @@ $compras = $st->fetchAll();
         </div>
 
         <div class="acoes-do-usuario">
-<<<<<<< HEAD
-            <a href="carrinho.html" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
-            <a href="./minha_lista.html" class="link"><i class="fa-solid fa-bookmark"></i></a>
-=======
             <a href="./carrinho.php" class="link"><i class="fa-solid fa-cart-shopping"></i></a>
             <a href="./minha_lista.php" class="link"><i class="fa-solid fa-bookmark"></i></a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
         </div>
     </header>
 
@@ -291,15 +226,9 @@ $compras = $st->fetchAll();
 
         <div class="grade-do-rodape">
             <div class="rodape-informacoes">
-<<<<<<< HEAD
-                <a href="#">Filmes em Cartaz</a>
-                <a href="#">Próximas Estreias</a>
-                <a href="./combos.html">Bomboniere & Combos</a>
-=======
                 <a href="./inicio.php">Filmes em Cartaz</a>
                 <a href="#">Próximas Estreias</a>
                 <a href="./bomboniere.php">Bomboniere & Combos</a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             </div>
             <div class="rodape-informacoes">
                 <a href="#">Cinemas Parceiros</a>
@@ -315,15 +244,9 @@ $compras = $st->fetchAll();
                 <p>Atendimento ao Cliente</p>
                 <a href="mailto:contato@lux.com.br" class="email-contato">contato@lux.com.br</a>
                 <div class="redes-informacoes">
-<<<<<<< HEAD
-                    <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
-=======
                     <a href="tiktok.php"><i class="fa-brands fa-tiktok"></i></a>
                     <a href="instagram.php"><i class="fa-brands fa-instagram"></i></a>
                     <a href="facebook.php"><i class="fa-brands fa-facebook"></i></a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                 </div>
             </div>
         </div>
@@ -331,8 +254,4 @@ $compras = $st->fetchAll();
 
 </body>
 
-<<<<<<< HEAD
 </html>
-=======
-</html>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538

@@ -1,9 +1,5 @@
 <?php
-<<<<<<< HEAD
-require_once "./init.php";   // deve fornecer a conexão mysqli ($conn)
-=======
 require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
@@ -20,21 +16,6 @@ $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = trim($_POST['email'] ?? '');
   $senha = $_POST['senha'] ?? '';
-<<<<<<< HEAD
-
-  if ($email === '' || $senha === '') {
-    $erro = 'Informe e-mail e senha.';
-  } else {
-    // Prepared Statement: busca o usuário pelo e-mail
-    $st = mysqli_prepare($conn, "SELECT id_usuario, nome, senha FROM usuario WHERE email = ? LIMIT 1");
-    mysqli_stmt_bind_param($st, 's', $email);
-    mysqli_stmt_execute($st);
-    $usuario = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
-    mysqli_stmt_close($st);
-
-    // senha gravada com password_hash() no cadastro (coluna VARCHAR(255))
-    if ($usuario && password_verify($senha, $usuario['senha'])) {
-=======
   if ($email === '' || $senha === '') {
     $erro = 'Informe e-mail e senha.';
     } else {
@@ -43,7 +24,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $usuario = read($pdo, 'usuario', 'email = ?', [$email]);
     // Aceita tanto senha com password_hash() (cadastro) quanto texto puro (seeds)
     if ($usuario && (password_verify($senha, $usuario['senha']) || $senha === $usuario['senha'])) {
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       session_regenerate_id(true);
       $_SESSION['id_usuario'] = (int)$usuario['id_usuario'];
       $_SESSION['nome']       = $usuario['nome'];
@@ -56,10 +36,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $aviso_estilo = 'padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:.9rem;';
 ?>
-<<<<<<< HEAD
-
-=======
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -74,10 +50,6 @@ $aviso_estilo = 'padding:10px 14px;border-radius:10px;margin-bottom:14px;font-si
 
 <body>
 
-<<<<<<< HEAD
-  <header class="cabecalho">
-    <a href="./inicio.html" class="logo">
-=======
   <!-- Ícones usados pelos campos (<use href="#icone-...">) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="icone-email" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -92,7 +64,6 @@ $aviso_estilo = 'padding:10px 14px;border-radius:10px;margin-bottom:14px;font-si
 
   <header class="cabecalho">
     <a href="./inicio.php" class="logo">
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
     </a>
   </header>
@@ -126,11 +97,7 @@ $aviso_estilo = 'padding:10px 14px;border-radius:10px;margin-bottom:14px;font-si
         <div role="alert" style="<?= $aviso_estilo ?>background:#4a1f25;border:1px solid #a33a48;"><?= h($erro) ?></div>
       <?php endif; ?>
 
-<<<<<<< HEAD
-      <form class="formulario" action="#" method="post" novalidate>
-=======
       <form class="formulario" action="login.php" method="post" novalidate>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
         <div class="campo">
           <label for="email">E-mail</label>
@@ -159,26 +126,15 @@ $aviso_estilo = 'padding:10px 14px;border-radius:10px;margin-bottom:14px;font-si
 
         <div class="divisor" role="separator"><span>Ou</span></div>
 
-<<<<<<< HEAD
-        <a class="botao botao-contorno" href="./cadastro.html">Criar Conta</a>
-=======
         <a class="botao botao-contorno" href="./cadastro.php">Criar Conta</a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
       </form>
     </section>
   </main>
 
   <footer class="rodape">
-<<<<<<< HEAD
-    <a href="./inicio.html" class="logo">
-      <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
-    </a>
-    </div>
-=======
     <a href="./inicio.php" class="logo">
       <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
     </a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
     <nav class="rodape-links" aria-label="Links legais">
       <a href="#termos">Termos de Uso</a>
       <a href="#privacidade">Privacidade</a>
@@ -189,8 +145,4 @@ $aviso_estilo = 'padding:10px 14px;border-radius:10px;margin-bottom:14px;font-si
 
 </body>
 
-<<<<<<< HEAD
 </html>
-=======
-</html>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538

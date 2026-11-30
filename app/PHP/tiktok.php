@@ -82,7 +82,7 @@ $videos = [
     <title><?php echo $perfil['nome']; ?> (@<?php echo $perfil['username']; ?>)</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="./CSS/tiktok.css">
-    <link rel="shortcut icon" href="./img/TikTok - Logo.png" type="image/x-icon">
+    <link rel="shortcut icon" href="./Imagens/TikTok.png" type="image/x-icon">
 </head>
 
 <body>

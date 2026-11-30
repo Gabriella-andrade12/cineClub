@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-
-=======
 <?php
 require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
 
@@ -119,7 +116,6 @@ foreach ($planos as $p) {
     if ((string)$p['id_plano'] === $v['id_plano']) { $nome_plano_escolhido = $p['nome_plano'] . ' (' . ($v['periodo'] === 'Anual' ? 'Anual' : 'Mensal') . ')'; }
 }
 ?>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -134,19 +130,11 @@ foreach ($planos as $p) {
 </head>
 
 <body>
-<<<<<<< HEAD
-    <input type="radio" name="etapa-fluxo" id="etapa-1-trigger" checked class="gatilho-etapa">
-    <input type="radio" name="etapa-fluxo" id="etapa-2-trigger" class="gatilho-etapa">
-
-    <header class="cabecalho">
-        <a href="./inicio.html" class="logo">
-=======
     <input type="radio" name="etapa-fluxo" id="etapa-1-trigger" <?= $abrir_etapa2 ? '' : 'checked' ?> class="gatilho-etapa">
     <input type="radio" name="etapa-fluxo" id="etapa-2-trigger" <?= $abrir_etapa2 ? 'checked' : '' ?> class="gatilho-etapa">
 
     <header class="cabecalho">
         <a href="./login.php" class="logo">
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
         </a>
     </header>
@@ -216,11 +204,7 @@ foreach ($planos as $p) {
                     </div>
 
                     <div class="caixa-vantagem-anual">
-<<<<<<< HEAD
-                        <h4 class="vantagem-anual-titulo">Vantagens do Cliclo Anual</h4>
-=======
                         <h4 class="vantagem-anual-titulo">Vantagens do Ciclo Anual</h4>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                         <p class="vantagem-anual-descricao">
                             Em todas as opções, a assinatura anual gera 2 meses de desconto direto em relação ao
                             pagamento mensal recorrente (por exemplo, no Plano 1 o valor anual é R$ 199,00 em vez de R$
@@ -264,11 +248,8 @@ foreach ($planos as $p) {
                 </div>
             </div>
 
-<<<<<<< HEAD
-=======
 
             <form action="cadastro.php" method="post">
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             <div class="alternador-ciclo-container">
                 <input type="radio" name="ciclo-cobranca" id="cobranca-mensal" checked class="gatilho-cobranca">
                 <input type="radio" name="ciclo-cobranca" id="cobranca-anual" class="gatilho-cobranca">
@@ -281,18 +262,6 @@ foreach ($planos as $p) {
                 </div>
 
                 <div class="grade-planos">
-<<<<<<< HEAD
-                    <article class="cartao-plano">
-                        <div class="radio-plano"></div>
-                        <h3 class="plano-nome">Plano 1</h3>
-
-                        <div class="plano-preco preco-mensal">
-                            <span class="preco-valor">R$ 19,90</span>
-                            <span class="preco-periodo">/mês</span>
-                        </div>
-                        <div class="plano-preco preco-anual">
-                            <span class="preco-valor">R$ 199,00</span>
-=======
                     <?php foreach ($planos as $n => $p): ?>
                     <article class="cartao-plano<?= $n === 1 ? ' destacado' : '' ?>">
                         <div class="radio-plano"></div>
@@ -304,7 +273,6 @@ foreach ($planos as $p) {
                         </div>
                         <div class="plano-preco preco-anual">
                             <span class="preco-valor"><?= h(lx_brl($p['valor_anual'])) ?></span>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                             <span class="preco-periodo">/ano</span>
                         </div>
 
@@ -312,76 +280,6 @@ foreach ($planos as $p) {
                         <p class="preco-subtexto sub-anual">Cobrado uma vez por ano</p>
 
                         <div class="plano-recursos">
-<<<<<<< HEAD
-                            <p>Assista ao catálogo de filmes disponíveis em casa e receba 5% de desconto em ingressos
-                                comprados pela LUX.</p>
-                        </div>
-
-                        <label for="etapa-2-trigger" class="botao botao-mustard texto-btn-mensal">Assinar plano
-                            mensal</label>
-                        <br>
-                        <label for="etapa-2-trigger" class="botao botao-mustard texto-btn-anual">Assinar plano
-                            anual</label>
-                    </article>
-
-                    <article class="cartao-plano destacado">
-                        <div class="radio-plano"></div>
-                        <h3 class="plano-nome">Plano 2</h3>
-
-                        <div class="plano-preco preco-mensal">
-                            <span class="preco-valor">R$ 29,90</span>
-                            <span class="preco-periodo">/mês</span>
-                        </div>
-                        <div class="plano-preco preco-anual">
-                            <span class="preco-valor">R$ 299,00</span>
-                            <span class="preco-periodo">/ano</span>
-                        </div>
-
-                        <p class="preco-subtexto sub-mensal">Cobrado todo mês</p>
-                        <p class="preco-subtexto sub-anual">Cobrado uma vez por ano</p>
-
-                        <div class="plano-recursos">
-                            <p>Aproveite o catálogo de streaming, 10% de desconto em ingressos e 5% de desconto na
-                                bomboniere.</p>
-                        </div>
-
-                        <label for="etapa-2-trigger" class="botao botao-mustard texto-btn-mensal">Assinar plano
-                            mensal</label>
-                        <br>
-                        <label for="etapa-2-trigger" class="botao botao-mustard texto-btn-anual">Assinar plano
-                            anual</label>
-                    </article>
-
-                    <article class="cartao-plano">
-                        <div class="radio-plano"></div>
-                        <h3 class="plano-nome">Plano 3</h3>
-
-                        <div class="plano-preco preco-mensal">
-                            <span class="preco-valor">R$ 39,90</span>
-                            <span class="preco-periodo">/mês</span>
-                        </div>
-                        <div class="plano-preco preco-anual">
-                            <span class="preco-valor">R$ 399,00</span>
-                            <span class="preco-periodo">/ano</span>
-                        </div>
-
-                        <p class="preco-subtexto sub-mensal">Cobrado todo mês</p>
-                        <p class="preco-subtexto sub-anual">Cobrado uma vez por ano</p>
-
-                        <div class="plano-recursos">
-                            <p>Tenha acesso ao catálogo de streaming, 15% de desconto em ingressos, 10% na bomboniere e
-                                pontos em dobro nas compras elegíveis.</p>
-                        </div>
-
-                        <label for="etapa-2-trigger" class="botao botao-mustard texto-btn-mensal">Assinar plano
-                            mensal</label>
-                        <br>
-                        <label for="etapa-2-trigger" class="botao botao-mustard texto-btn-anual">Assinar plano
-                            anual</label>
-                    </article>
-                </div>
-            </div>
-=======
                             <p><?= h($p['descricao_plano']) ?></p>
                         </div>
 
@@ -395,7 +293,6 @@ foreach ($planos as $p) {
             </div>
             </form>
 
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
             <p class="aviso-anual">
                 Os valores anuais são cobrados uma vez por ano e saem mais baratos do que pagar 12 mensalidades.
@@ -417,11 +314,7 @@ foreach ($planos as $p) {
 
                     <div class="caixa-plano-selecionado">
                         <span class="rotulo-resumo">Plano Selecionado</span>
-<<<<<<< HEAD
-                        <h4 class="titulo-resumo">Plano Escolhido</h4>
-=======
                         <h4 class="titulo-resumo"><?= h($nome_plano_escolhido) ?></h4>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                         <label for="etapa-1-trigger" class="link-alterar-plano">Alterar Plano</label>
                     </div>
                 </section>
@@ -430,9 +323,6 @@ foreach ($planos as $p) {
                     <h2 class="cartao-titulo">Criar nova conta</h2>
                     <p class="cartao-subtitulo">Preencha seus dados para se cadastrar</p>
 
-<<<<<<< HEAD
-                    <form class="formulario" action="#" method="post">
-=======
 
                     <?php foreach ($erros as $e): ?>
                         <div role="alert" style="padding:10px 14px;border-radius:10px;margin-bottom:12px;background:#4a1f25;border:1px solid #a33a48;"><?= h($e) ?></div>
@@ -443,17 +333,12 @@ foreach ($planos as $p) {
                         <input type="hidden" name="id_plano" value="<?= h($v['id_plano']) ?>">
                         <input type="hidden" name="periodo" value="<?= h($v['periodo']) ?>">
 
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
                         <div class="campo">
                             <label for="nome">Nome completo</label>
                             <div class="campo-entrada">
                                 <i class="fa-regular fa-user campo-icone"></i>
-<<<<<<< HEAD
-                                <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo"
-=======
                                 <input type="text" id="nome" name="nome" value="<?= h($v['nome']) ?>" placeholder="Digite seu nome completo"
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                                     required>
                             </div>
                         </div>
@@ -462,11 +347,7 @@ foreach ($planos as $p) {
                             <label for="nascimento">Data de nascimento</label>
                             <div class="campo-entrada">
                                 <i class="fa-regular fa-calendar campo-icone"></i>
-<<<<<<< HEAD
-                                <input type="text" id="nascimento" name="nascimento" placeholder="DD/MM/AAAA"
-=======
                                 <input type="text" id="nascimento" name="nascimento" value="<?= h($v['nascimento']) ?>" placeholder="DD/MM/AAAA"
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                                     inputmode="numeric" maxlength="10" required>
                             </div>
                         </div>
@@ -475,11 +356,7 @@ foreach ($planos as $p) {
                             <label for="endereco">Endereço</label>
                             <div class="campo-entrada">
                                 <i class="fa-regular fa-user campo-icone"></i>
-<<<<<<< HEAD
-                                <input type="text" id="endereco" name="endereco" placeholder="Digite seu endereço"
-=======
                                 <input type="text" id="endereco" name="endereco" value="<?= h($v['endereco']) ?>" placeholder="Digite seu endereço"
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                                     required>
                             </div>
                         </div>
@@ -488,11 +365,7 @@ foreach ($planos as $p) {
                             <label for="cpf">CPF</label>
                             <div class="campo-entrada">
                                 <i class="fa-regular fa-id-card campo-icone"></i>
-<<<<<<< HEAD
-                                <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" inputmode="numeric"
-=======
                                 <input type="text" id="cpf" name="cpf" value="<?= h($v['cpf']) ?>" placeholder="000.000.000-00" inputmode="numeric"
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                                     maxlength="14" required>
                             </div>
                         </div>
@@ -501,11 +374,7 @@ foreach ($planos as $p) {
                             <label for="email">E-mail</label>
                             <div class="campo-entrada">
                                 <i class="fa-regular fa-envelope campo-icone"></i>
-<<<<<<< HEAD
-                                <input type="email" id="email" name="email" placeholder="Digite seu melhor e-mail"
-=======
                                 <input type="email" id="email" name="email" value="<?= h($v['email']) ?>" placeholder="Digite seu e-mail"
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                                     required>
                             </div>
                         </div>
@@ -514,11 +383,7 @@ foreach ($planos as $p) {
                             <label for="telefone">Telefone (opcional)</label>
                             <div class="campo-entrada">
                                 <i class="fa-solid fa-phone campo-icone"></i>
-<<<<<<< HEAD
-                                <input type="tel" id="telefone" name="telefone"
-=======
                                 <input type="tel" id="telefone" name="telefone" value="<?= h($v['telefone']) ?>"
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                                     placeholder="(00) 00000-0000 (Opcional)">
                             </div>
                         </div>
@@ -542,16 +407,9 @@ foreach ($planos as $p) {
     </main>
 
     <footer class="rodape">
-<<<<<<< HEAD
-        <a href="./inicio.html" class="logo">
-            <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
-        </a>
-        </div>
-=======
         <a href="./login.php" class="logo">
             <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
         </a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
         <nav class="rodape-links" aria-label="Links legais">
             <a href="#termos">Termos de Uso</a>
             <a href="#privacidade">Privacidade</a>

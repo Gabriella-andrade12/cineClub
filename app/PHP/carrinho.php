@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-
-=======
 <?php
 require_once "../init.php";   // fornece a conexão PDO ($pdo), crud() e inicia a sessão
 
@@ -169,7 +166,6 @@ unset($_SESSION['msg_carrinho']);
 $estilo_msg = ['ok' => 'background:#1f3d2e;border:1px solid #2f7a52;', 'erro' => 'background:#4a1f25;border:1px solid #a33a48;'];
 $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;background:#0f1a33;color:inherit;';
 ?>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -186,26 +182,15 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
 <body>
 
     <header class="cabecalho">
-<<<<<<< HEAD
-        <a href="./inicio.html" class="logo">
-=======
         <a href="./inicio.php" class="logo">
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             <img src="./img/Logo - LUX.png" alt="Logo LUX Cinema" class="logo-img">
         </a>
 
         <nav class="navegacao-menu">
-<<<<<<< HEAD
-            <a href="./inicio.html" class="navegacao-opcoes">Lançamentos</a>
-            <a href="./recomendados.html" class="navegacao-opcoes">Recomendados</a>
-            <a href="./combos.html" class="navegacao-opcoes">Combos</a>
-            <a href="./infantil.html" class="navegacao-opcoes">Infantil</a>
-=======
             <a href="./inicio.php" class="navegacao-opcoes">Lançamentos</a>
             <a href="./recomendados.php" class="navegacao-opcoes">Recomendados</a>
             <a href="./bomboniere.php" class="navegacao-opcoes">Combos</a>
             <a href="./infantil.php" class="navegacao-opcoes">Infantil</a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
         </nav>
 
         <div class="busca">
@@ -214,13 +199,8 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
         </div>
 
         <div class="acoes-do-usuario">
-<<<<<<< HEAD
-            <a href="./minha_lista.html" class="link"><i class="fa-solid fa-bookmark"></i></a>
-            <a href="./perfil.html" class="link"><i class="fa-solid fa-user"></i></a>
-=======
             <a href="./minha_lista.php" class="link"><i class="fa-solid fa-bookmark"></i></a>
             <a href="./perfil.php" class="link"><i class="fa-solid fa-user"></i></a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
         </div>
     </header>
 
@@ -228,65 +208,6 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
         <div class="fita-de-filme" aria-hidden="true"></div>
 
         <h1 class="apresentacao-titulo">Seu Carrinho</h1>
-<<<<<<< HEAD
-        <p class="apresentacao-texto">Selecione os ingressos e combos da bomboniere que deseja incluir no seu pedido.
-        </p>
-
-        <form class="carrinho">
-
-            <input type="checkbox" id="item-ingresso" class="calculadora">
-            <input type="checkbox" id="item-pipoca" class="calculadora">
-            <input type="checkbox" id="item-refri" class="calculadora">
-
-            <div class="coluna-itens">
-
-                <article class="cartao item-carrinho">
-                    <label for="item-ingresso" class="produtos">
-                        <span class="caixa-produtos"></span>
-                        <div class="item-detalhes">
-                            <h3 class="item-titulo"><i class="fa-solid fa-ticket"></i> 2x Ingressos - A Morte te Dá
-                                Parabéns</h3>
-                            <p class="item-subtexto">Sessão: Sáb, 22 Jan • 20:30 (IMAX 3D) | Poltronas: F14, F15</p>
-                        </div>
-                        <div class="item-precos">
-                            <span class="preco-base">R$ 80,00</span>
-                            <span class="preco-desconto">R$ 68,00</span>
-                        </div>
-                    </label>
-                </article>
-
-                <h3 class="subtitulo-secao">Itens da Bomboniere</h3>
-
-                <article class="cartao item-carrinho">
-                    <label for="item-pipoca" class="produtos">
-                        <span class="caixa-produtos"></span>
-                        <img src="./img/Logo - LUX.png" alt="Combo Pipoca" class="item-thumb">
-                        <div class="item-detalhes">
-                            <h3 class="item-titulo">Combo Ghostface Pânico</h3>
-                            <p class="item-subtexto">1 Pipoca Grande balde Lux + 1 Refrigerante 1L</p>
-                        </div>
-                        <div class="item-precos">
-                            <span class="preco-base">R$ 45,00</span>
-                            <span class="preco-desconto">R$ 40,50</span>
-                        </div>
-                    </label>
-                </article>
-
-                <article class="cartao item-carrinho">
-                    <label for="item-refri" class="produtos">
-                        <span class="caixa-produtos"></span>
-                        <img src="./img/Logo - LUX.png" alt="Refrigerante" class="item-thumb">
-                        <div class="item-detalhes">
-                            <h3 class="item-titulo">Refrigerante Médio 500ml</h3>
-                            <p class="item-subtexto">Escolha o sabor no balcão de retirada</p>
-                        </div>
-                        <div class="item-precos">
-                            <span class="preco-base">R$ 15,00</span>
-                            <span class="preco-desconto">R$ 13,50</span>
-                        </div>
-                    </label>
-                </article>
-=======
         <p class="apresentacao-texto">Confira os ingressos e combos da bomboniere do seu pedido.
         </p>
 
@@ -371,7 +292,6 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
                     </div>
                 </article>
                 <?php endif; ?>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
             </div>
 
@@ -379,41 +299,6 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
                 <div class="cartao cartao-resumo">
                     <h2 class="cartao-titulo">Resumo do Pedido</h2>
 
-<<<<<<< HEAD
-                    <div class="linha-resumo resumo-ingresso">
-                        <span>Ingressos (2x)</span>
-                        <span class="valor-linha">R$ 68,00</span>
-                    </div>
-
-                    <div class="linha-resumo resumo-pipoca">
-                        <span>Combo Ghostface</span>
-                        <span class="valor-linha">R$ 40,50</span>
-                    </div>
-
-                    <div class="linha-resumo resumo-refri">
-                        <span>Refrigerante Médio</span>
-                        <span class="valor-linha">R$ 13,50</span>
-                    </div>
-
-                    <div class="divisor-resumo"></div>
-
-                    <div class="totais-valores">
-                        <div class="linha-total">
-                            <span>Subtotal dos itens:</span>
-                            <span class="total-dinamico-valores"></span>
-                        </div>
-                        <div class="linha-total">
-                            <span>Taxa de serviço:</span>
-                            <span>R$ 5,00</span>
-                        </div>
-                        <div class="linha-total-final">
-                            <span>Valor Total:</span>
-                            <strong class="total-com-taxa"></strong>
-                        </div>
-                    </div>
-
-                    <button type="button" class="botao botao-finalizar">Finalizar Compra</button>
-=======
                     <?php foreach ($grupos as $g): $n = count($g['assentos']); ?>
                         <div class="linha-resumo resumo-ingresso">
                             <span>Ingressos <?= h(ucfirst($g['info']['tipo'])) ?> (<?= $n ?>x)</span>
@@ -456,16 +341,12 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
                     </div>
 
                     <button type="submit" name="acao" value="avancar" class="botao botao-finalizar">Avançar para Pagamento</button>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                 </div>
             </aside>
 
         </form>
-<<<<<<< HEAD
-=======
         <?php endif; ?>
 
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
 
         <section class="faixa-de-informacoes">
             <div class="informacoes">
@@ -491,11 +372,7 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
             <div class="rodape-informacoes">
                 <a href="#">Filmes em Cartaz</a>
                 <a href="#">Próximas Estreias</a>
-<<<<<<< HEAD
-                <a href="./combos.html">Bomboniere & Combos</a>
-=======
                 <a href="./bomboniere.php">Bomboniere & Combos</a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
             </div>
             <div class="rodape-informacoes">
                 <a href="#">Cinemas Parceiros</a>
@@ -511,15 +388,9 @@ $estilo_ctl = 'padding:8px 10px;border-radius:10px;border:1px solid #2a3d5e;back
                 <p>Atendimento ao Cliente</p>
                 <a href="mailto:contato@lux.com.br" class="email-contato">contato@lux.com.br</a>
                 <div class="redes-informacoes">
-<<<<<<< HEAD
-                    <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
-=======
                     <a href="tiktok.php"><i class="fa-brands fa-tiktok"></i></a>
                     <a href="instagram.php"><i class="fa-brands fa-instagram"></i></a>
                     <a href="facebook.php"><i class="fa-brands fa-facebook"></i></a>
->>>>>>> 573f8b050abc7917729128766ceaf0d7a7208538
                 </div>
             </div>
         </div>

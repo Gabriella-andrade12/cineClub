@@ -24,7 +24,7 @@ $empresa = [
     <title><?php echo htmlspecialchars($empresa['nome']); ?> | Facebook</title>
     <link rel="stylesheet" href="./CSS/facebook.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="shortcut icon" href="./img/Facebook - Logo.png" type="image/x-icon">
+    <link rel="shortcut icon" href="./Imagens/Facebook.png" type="image/x-icon">
 </head>
 
 <body>

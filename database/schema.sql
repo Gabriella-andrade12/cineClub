@@ -371,7 +371,10 @@ INSERT INTO `filme` VALUES (1,'O Exterminador do Futuro','1984-10-26',107,'16','
 (205,'Hilda','2018-09-21',24,'livre','fantasia','Streaming','Ao trocar a floresta pela cidade de Trolburgo, Hilda faz novos amigos e descobre que criaturas mágicas também vivem entre os humanos.','Imagens/s-infantil/hilda','Serie'),
 (206,'Phineas e Ferb','2007-08-17',11,'livre','comédia','Streaming','Dois irmãos inventam projetos mirabolantes durante as férias, enquanto o ornitorrinco Perry leva uma vida secreta como agente especial.','Imagens/s-infantil/phineas_ferb','Serie'),
 (207,'Detetives do Prédio Azul','2012-06-15',13,'livre','mistério','Streaming','Três amigos formam um clube de detetives para investigar acontecimentos estranhos no prédio onde moram, incluindo segredos que envolvem magia.','Imagens/s-infantil/dpa','Serie');
+<<<<<<< HEAD
 
+=======
+>>>>>>> feature/banco
 /*!40000 ALTER TABLE `filme` ENABLE KEYS */;
 UNLOCK TABLES;
 

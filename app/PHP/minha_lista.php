@@ -88,7 +88,7 @@ if ($filtro === 'continuar') {   // streaming ainda não assistido
     $sql .= " AND f.exibicao_filme = 'Streaming' AND NOT EXISTS(SELECT 1 FROM historico_visualizacao h2 WHERE h2.id_usuario = ? AND h2.id_filme = f.id_filme)";
     $params[] = $uid;
 }
-$sql .= ($ordem === 'nota') ? " ORDER BY media IS NULL, media DESC, f.nome_filme"
+$sql .= ($ordem === 'nota') ? " ORDER BY media DESC, f.nome_filme"
       : (($ordem === 'az')  ? " ORDER BY f.nome_filme"
       : ($tem_data ? " ORDER BY fl.data_adicao DESC, f.nome_filme" : " ORDER BY f.id_filme DESC"));
 $st = $pdo->prepare($sql);
@@ -116,12 +116,12 @@ $sug_base = "SELECT f.id_filme, f.nome_filme, f.imagem_capa, f.exibicao_filme, f
 if ($favoritos) {
     $gens = array_column($favoritos, 'genero');
     $marc = implode(',', array_fill(0, count($gens), '?'));
-    $st = $pdo->prepare($sug_base . " AND f.gen_filme IN ($marc) ORDER BY media IS NULL, media DESC, f.nome_filme LIMIT 4");
+    $st = $pdo->prepare($sug_base . " AND f.gen_filme IN ($marc) ORDER BY media DESC, f.nome_filme LIMIT 4");
     $st->execute(array_merge([$id_lista], $gens));
     $sugestoes = $st->fetchAll();
     $sug_texto = 'Com base em ' . implode(', ', $gens) . '.';
 } else {
-    $st = $pdo->prepare($sug_base . " ORDER BY media IS NULL, media DESC, f.nome_filme LIMIT 4");
+    $st = $pdo->prepare($sug_base . " ORDER BY media DESC, f.nome_filme LIMIT 4");
     $st->execute([$id_lista]);
     $sugestoes = $st->fetchAll();
     $sug_texto = 'Os títulos mais bem avaliados da LUX.';
